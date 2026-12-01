@@ -243,6 +243,11 @@ Para compilar: `flutter build apk --debug` o `flutter build apk --release`. El r
 
 La ubicación del usuario solo se solicita con permiso explícito y se usa en el dispositivo. No se almacenan coordenadas personales en el repositorio ni se guarda un histórico de viajes. Para buscar lugares y calcular rutas se envían coordenadas puntuales a Photon y a OSRM/OpenStreetMap (sin cuenta ni API key). Los diseños propios y las preferencias solo viven en tu teléfono.
 
+## Web del proyecto (front-end HTML/CSS)
+
+- [`web/index.html`](web/index.html): portada y vista principal de GAME GPS (HTML, CSS y JavaScript propios).
+- [`web/vistas.html`](web/vistas.html): vistas por actor —Viajero y Administrador— enlazadas desde la portada. Usa los archivos de `web/css/` y `web/js/`.
+
 ## Recursos
 
 - [`game-gps-mockup.svg`](game-gps-mockup.svg): mockup visual de la interfaz.

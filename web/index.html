@@ -154,6 +154,7 @@ h2{font-size:clamp(1.9rem,3.5vw,2.8rem);line-height:1.15;margin:10px 0 14px;lett
 .col li{display:flex;gap:10px;color:var(--muted);font-size:.88rem;padding:6px 0;
   border-bottom:1px dashed rgba(147,169,196,.12)}
 .col li:last-child{border:0}
+.col .btn{margin-top:16px}
 .fine{margin-top:22px;padding:16px 18px;border-left:3px solid var(--violet);
   background:rgba(155,77,255,.07);border-radius:0 12px 12px 0;color:#cbb8e8;font-size:.86rem}
 
@@ -202,6 +203,7 @@ footer a:hover{color:var(--cyan2)}
     <nav class="links" id="links">
       <a href="#inicio">Inicio</a>
       <a href="#funciones">Funciones</a>
+      <a href="#actores">Actores</a>
       <a href="#estado">Estado beta</a>
       <a href="#skins">Skins</a>
       <a href="#descargar" class="btn btn-main btn-sm">Descargar</a>
@@ -220,7 +222,7 @@ footer a:hover{color:var(--cyan2)}
         <a href="#descargar" class="btn btn-main">⬇ Descargar APK beta</a>
         <a href="#funciones" class="btn btn-out">Ver funciones</a>
       </div>
-      <p class="hero-note">✔ Gratis · sin anuncios · sin cuenta · <b>la ubicación se usa solo en tu dispositivo</b></p>
+      <p class="hero-note">✔ Gratis · sin anuncios · con cuenta · <b>la ubicación se usa solo en tu dispositivo</b></p>
       <div class="stats">
         <div><b>12</b><span>funciones listas</span></div>
         <div><b>8</b><span>skins en la tienda</span></div>
@@ -262,9 +264,42 @@ footer a:hover{color:var(--cyan2)}
       <article class="card"><div class="ico">⭐</div><h3>Puntos y rachas</h3><p>Suma puntos por distancia real, por llegar a destinos y por abrir la app varios días.</p><span class="tag">Disponible</span></article>
       <article class="card"><div class="ico">🛒</div><h3>Tienda y retos</h3><p>Gasta puntos en skins y completa retos diarios y metas que se cobran solos.</p><span class="tag">Disponible</span></article>
       <article class="card"><div class="ico">🎨</div><h3>Skins propios</h3><p>Caballero Neo, Sonda Rover, Nave y más. También puedes subir tus propias imágenes.</p><span class="tag">Disponible</span></article>
-      <article class="card"><div class="ico">🛡️</div><h3>Privacidad primero</h3><p>Sin cuentas ni API keys. Tus puntos, compras y diseños se guardan solo en tu teléfono.</p><span class="tag">Disponible</span></article>
+      <article class="card"><div class="ico">🛡️</div><h3>Privacidad primero</h3><p>Cuenta con login y registro, sin API keys. Tus puntos, compras y diseños se guardan solo en tu teléfono.</p><span class="tag">Disponible</span></article>
       <article class="card"><div class="ico">🔊</div><h3>Voz, favoritos y más</h3><p>Navegación con voz, favoritos y marcadores propios llegarán en próximas versiones.</p><span class="tag soon">Próximamente</span></article>
     </div>
+  </div>
+</section>
+
+<section id="actores">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Vistas por perfil</span>
+      <h2>Dos actores, dos formas de usar GAME GPS</h2>
+      <p>La interfaz separa lo que puede hacer cada perfil. Las vistas completas están en <a href="vistas.html" style="color:var(--cyan2)">vistas.html</a>.</p>
+    </div>
+    <div class="two">
+      <div class="col ok">
+        <h4>🧭 Viajero</h4>
+        <ul>
+          <li><span>✓</span><span>Inicia sesión o crea su cuenta.</span></li>
+          <li><span>✓</span><span>Explora el mapa, busca lugares y calcula rutas.</span></li>
+          <li><span>✓</span><span>Gana puntos, completa retos y canjea skins.</span></li>
+          <li><span>✓</span><span>Consulta su cuaderno de rutas y nivel.</span></li>
+        </ul>
+        <a class="btn btn-out btn-sm" href="vistas.html">Abrir vista del Viajero</a>
+      </div>
+      <div class="col next">
+        <h4>🛡️ Administrador</h4>
+        <ul>
+          <li><span>✓</span><span>Consulta usuarios, puntos y estadísticas globales.</span></li>
+          <li><span>✓</span><span>Ajusta saldos, estados y precios de la tienda.</span></li>
+          <li><span>✓</span><span>Crea misiones y gestiona lugares especiales.</span></li>
+          <li><span>✓</span><span>Revisa el historial y los reportes de la app.</span></li>
+        </ul>
+        <a class="btn btn-out btn-sm" href="vistas.html">Abrir panel del Administrador</a>
+      </div>
+    </div>
+    <p class="fine"><b>Cuentas de prueba:</b> viajero@geoquest.local / 123456 (Viajero) · admin@geoquest.local / admin123 (Administrador). También puedes usar la cuenta de demostración del formulario.</p>
   </div>
 </section>
 
@@ -316,7 +351,7 @@ footer a:hover{color:var(--cyan2)}
           <li><span>•</span><span>Marcadores personalizados</span></li>
           <li><span>•</span><span>Ubicaciones favoritas</span></li>
           <li><span>•</span><span>Navegación guiada con voz</span></li>
-          <li><span>•</span><span>Sincronización en la nube / cuentas</span></li>
+          <li><span>•</span><span>Sincronización en la nube del progreso</span></li>
           <li><span>•</span><span>Versión para iOS (por ahora solo Android)</span></li>
         </ul></div>
       </div>
@@ -336,7 +371,7 @@ footer a:hover{color:var(--cyan2)}
       <a class="btn btn-main" href="../build/app/outputs/flutter-apk/app-release.apk" download>⬇ Descargar APK beta</a>
       <a class="btn btn-out" href="#estado">Ver estado de la beta</a>
 
-      <div class="chips"><span>Android</span><span>Gratis</span><span>Sin anuncios</span><span>Sin cuenta</span><span>Sin API key</span></div>
+      <div class="chips"><span>Android</span><span>Gratis</span><span>Sin anuncios</span><span>Con cuenta</span><span>Sin API key</span></div>
       <small>⚠️ Android pedirá permiso para instalar fuentes desconocidas. Es normal en una beta.</small>
     </div>
   </div>
@@ -347,7 +382,7 @@ footer a:hover{color:var(--cyan2)}
   <div class="wrap">
     <div class="f">
       <div><b>GAME GPS</b> · proyecto en desarrollo · v0.1.0</div>
-      <nav><a href="#funciones">Funciones</a> · <a href="#estado">Estado beta</a> · <a href="#skins">Skins</a> · <a href="#descargar">Descargar</a></nav>
+      <nav><a href="#funciones">Funciones</a> · <a href="#actores">Actores</a> · <a href="#estado">Estado beta</a> · <a href="#skins">Skins</a> · <a href="#descargar">Descargar</a></nav>
     </div>
     <div class="copy">Datos © OpenStreetMap · Teselas © OpenFreeMap / OpenMapTiles · Skins de game-icons.net bajo CC BY 3.0. Tu ubicación se procesa solo en tu dispositivo.</div>
   </div>
