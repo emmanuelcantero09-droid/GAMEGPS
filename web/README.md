@@ -1,52 +1,30 @@
-# GAME GPS · Web
+# GAME GPS · Web pública
 
-Web de presentación de **GAME GPS** (versión beta). Punto de entrada:
-`web/index.html`.
+Sitio oficial de **GAME GPS** con estética **Hallownest (Hollow Knight)**, optimizado para buscadores (Google SEO) y descarga segura en móviles Android.
 
-La portada es un único archivo HTML con el CSS y el JavaScript integrados: no usa
-frameworks, ni CDN, ni Google Fonts, ni Google Maps. El teléfono de la portada y
-los iconos están dibujados con SVG/CSS dentro del propio archivo.
+## Archivos principales
 
-### Vistas por actor (`web/vistas.html`)
+- `web/index.html`: portada pública con selector interactivo de los 4 reinos (Noche, Niebla, Cristal y Carmesí), los 6 símbolos del mapa, sección de descarga segura (HTTPS + huella SHA-256 + guía de instalación Android), FAQ y datos estructurados JSON-LD (`SoftwareApplication` + `FAQPage`).
+- `web/robots.txt` y `web/sitemap.xml`: configuración para rastreo e indexación en Google.
+- `web/manifest.webmanifest`: metadatos de aplicación web para navegadores móviles.
+- `web/vistas.html`: demo interactiva de Viajero y Administrador.
+- `web/gamegps-aventura.html`: minijuego de misiones del proyecto.
+- `.github/workflows/pages.yml`: publicación automática de `web/` en **GitHub Pages**.
 
-Segundo punto de entrada del front-end: contiene la **vista del Viajero**
-(registro/login, mapa, búsqueda, tienda, retos y reportes) y el **panel del
-Administrador** (usuarios, catálogo, misiones y lugares). Se abre desde el enlace
-**Actores** de la portada y usa los archivos `css/base.css`, `css/usuario.css`,
-`css/admin.css`, `css/responsive.css`, `js/datos.js`, `js/usuario.js` y
-`js/admin.js`. Para la demo funciona aunque se abra con doble clic: `datos.js`
-usa localStorage cuando no hay API. Leaflet y FontAwesome se cargan desde CDN
-solo en esta vista de demostración.
+## Cómo publicar en Internet y aparecer en Google
 
-La web promociona la app y muestra lo que se puede hacer: funciones, skins,
-estado real de la beta y botón de descarga del APK.
-
-## Descarga
-
-El botón apunta al APK real del proyecto:
-
-```
-../build/app/outputs/flutter-apk/app-release.apk
-```
-
-La ruta empieza con `../` porque el HTML está dentro de `web/`. Si mueves el
-archivo a otra carpeta, ajusta ese `href`.
-
-> Antes de publicar en Internet: el APK es local. Súbelo a una URL pública y
-> cambia ese `href`, o el botón no funcionará fuera de tu PC.
-
-## Cómo verla
-
-Abre `web/index.html` con doble clic en el navegador. Si prefieres servirla por HTTP:
-
-```bash
-python3 -m http.server 8000
-# http://localhost:8000/web/
-```
-
-## Archivos de la web de actores
-
-Las carpetas `css/`, `js/` e `img/` soportan `vistas.html`: son el front-end de
-demo de Viajero y Administrador. La portada promocional (`index.html`) sigue siendo
-independiente y no las necesita. Se conserva además una copia del antiguo
-`index.html` en `/tmp/opencode/geoquest-index-backup.html`.
+1. **Subir cambios a GitHub (`main`)**:
+   ```bash
+   git add web .github/workflows/pages.yml
+   git commit -m "Publicar web estilo Hollow Knight con SEO y descarga segura"
+   git push origin main
+   ```
+2. **Activar GitHub Pages** en `Settings → Pages → Source: GitHub Actions`. La web quedará pública en:
+   `https://emmanuelcantero09-droid.github.io/GAMEGPS/`
+3. **Subir el APK seguro a GitHub Releases**:
+   - En tu repositorio de GitHub entra a **Releases → Draft a new release** (por ejemplo etiqueta `v0.1.0`).
+   - Sube tu APK compilado renombrado como **`game-gps-android.apk`** para que el enlace directo `.../releases/latest/download/game-gps-android.apk` descargue siempre la última versión por HTTPS.
+   - Si compilas una versión nueva, actualiza la versión, el peso y el hash **SHA-256** en `web/index.html`.
+4. **Indexar en Google (Google Search Console)**:
+   - Entra a [search.google.com/search-console](https://search.google.com/search-console) y añade la propiedad `https://emmanuelcantero09-droid.github.io/GAMEGPS/`.
+   - Envía el mapa del sitio `sitemap.xml` y solicita indexación de la página principal con **Inspección de URLs**.

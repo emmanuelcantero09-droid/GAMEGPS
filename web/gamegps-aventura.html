@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAME GPS · Modo Aventura</title>
+<meta name="description" content="Mini aventura interactiva para conocer GAMEGPS: misiones, puntos Geo, skins y datos reales del proyecto.">
+<style>
+:root{
+  --bg:#060a14; --panel:#0e1626; --line:rgba(103,232,249,.16);
+  --cyan:#22d3ee; --cyan2:#67e8f9; --green:#2fe39a; --violet:#9b4dff;
+  --text:#e6f1ff; --muted:#93a9c4; --amber:#ffb44d; --red:#ff3d71;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",Roboto,Arial,system-ui,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(700px 500px at 8% 0%,rgba(34,211,238,.13),transparent 70%),
+    radial-gradient(600px 500px at 95% 15%,rgba(155,77,255,.14),transparent 70%),
+    linear-gradient(rgba(38,50,87,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(38,50,87,.12) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;
+}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1100px,92%);margin:0 auto}
+
+/* ---------- HUD ---------- */
+header{position:sticky;top:0;z-index:40;background:rgba(6,10,20,.92);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:66px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+.logo .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04101a;font-size:.8rem;
+  box-shadow:0 0 18px rgba(34,211,238,.35)}
+.logo b{color:var(--cyan2)}
+.logo small{display:block;font-size:.6rem;color:var(--muted);letter-spacing:.14em}
+.hud-stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);border-radius:999px;padding:7px 13px;font-size:.8rem;color:var(--muted)}
+.chip b{color:var(--cyan2);font-variant-numeric:tabular-nums}
+.chip.nivel b{color:var(--green)}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--cyan2);display:grid;place-items:center;font-size:1rem}
+.icon-btn:hover{border-color:var(--cyan);background:rgba(34,211,238,.09)}
+
+/* ---------- pantallas ---------- */
+main{padding:34px 0 110px}
+.pantalla{display:none;animation:entrar .35s ease both}
+.pantalla.activa{display:block}
+@keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.hero{text-align:center;padding:26px 0 34px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(34,211,238,.07);color:var(--cyan2);
+  font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);
+  animation:blink 1.7s infinite}
+@keyframes blink{50%{opacity:.3}}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:18px 0 12px;letter-spacing:-.03em}
+h1 .g{background:linear-gradient(100deg,var(--cyan2),var(--green) 55%,#c04cff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:660px;margin:0 auto;font-size:1.02rem}
+.acciones{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{border:1px solid transparent;border-radius:999px;padding:13px 24px;font-weight:700;font-size:.92rem;
+  display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-main{background:linear-gradient(120deg,var(--cyan),var(--violet));color:#04101a;
+  box-shadow:0 10px 28px rgba(34,211,238,.22)}
+.btn-out{border-color:var(--line);background:rgba(255,255,255,.03);color:var(--text)}
+.btn-out:hover{border-color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.titulo-seccion{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.titulo-seccion h2{font-size:clamp(1.5rem,3.4vw,2.2rem);line-height:1.15}
+.titulo-seccion p{color:var(--muted);font-size:.9rem;max-width:560px}
+.eyebrow{color:var(--green);font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+
+/* ---------- misiones ---------- */
+.misiones{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.mision{position:relative;background:rgba(14,22,38,.8);border:1px solid var(--line);
+  border-radius:18px;padding:20px;transition:.25s;overflow:hidden}
+.mision:hover{transform:translateY(-4px);border-color:rgba(103,232,249,.45);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.mision.hecha{border-color:rgba(47,227,154,.5);background:rgba(12,34,30,.75)}
+.mision .num{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;
+  background:linear-gradient(120deg,var(--cyan),var(--violet));color:#04101a;margin-bottom:12px}
+.mision.hecha .num{background:linear-gradient(120deg,var(--green),#0f9e72);color:#041a12}
+.mision h3{font-size:1rem;margin-bottom:6px}
+.mision .paso{color:var(--muted);font-size:.84rem;min-height:66px}
+.mision .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.puntos{color:var(--amber);font-weight:800;font-size:.82rem}
+.estado{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mision.hecha .estado{color:var(--green)}
+.mision .btn{padding:8px 16px;font-size:.8rem}
+
+.barra-progreso{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:18px 0 6px}
+.barra-progreso i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .5s ease}
+.progreso-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}
+
+/* ---------- tienda ---------- */
+.skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.skin{background:rgba(14,22,38,.8);border:1px solid var(--line);border-radius:16px;padding:18px 12px;
+  text-align:center;transition:.25s}
+.skin:hover{transform:translateY(-3px);border-color:var(--violet)}
+.skin.equipada{border-color:var(--green);box-shadow:0 0 22px rgba(47,227,154,.18)}
+.skin .em{font-size:2.4rem;line-height:1.1}
+.skin b{display:block;margin-top:8px;font-size:.88rem}
+.skin small{color:var(--muted);font-size:.74rem;display:block;margin:3px 0 10px}
+.skin .btn{padding:7px 14px;font-size:.76rem;width:100%;justify-content:center}
+
+/* ---------- datos ---------- */
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.dato{background:rgba(14,22,38,.8);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dato b{display:block;font-size:1.7rem;color:var(--cyan2);line-height:1.15}
+.dato span{color:var(--muted);font-size:.82rem}
+.nota{margin-top:18px;border-left:3px solid var(--violet);background:rgba(155,77,255,.08);
+  border-radius:0 12px 12px 0;padding:15px 18px;color:#cbb8e8;font-size:.86rem}
+
+/* ---------- final ---------- */
+.certificado{border:1px solid rgba(255,180,77,.35);border-radius:24px;padding:34px;
+  background:linear-gradient(140deg,rgba(255,180,77,.08),rgba(155,77,255,.06));text-align:center}
+.certificado h2{color:#ffd89a;font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:8px}
+.certificado p{color:#e8d5b5;margin-bottom:18px}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0;text-align:left}
+.resumen div{background:rgba(6,10,20,.55);border:1px solid var(--line);border-radius:12px;padding:14px}
+.resumen b{display:block;color:var(--cyan2);font-size:1.2rem}
+.resumen span{color:var(--muted);font-size:.76rem}
+
+/* ---------- modal reto ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(3,6,12,.82);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.abierto{display:flex;animation:entrar .22s ease both}
+.modal{width:min(540px,100%);max-height:88vh;overflow:auto;background:var(--panel);
+  border:1px solid rgba(103,232,249,.35);border-radius:20px;padding:24px;
+  box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.modal .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.modal h3{font-size:1.2rem}
+.modal .sub{color:var(--cyan2);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cerrar{border:1px solid var(--line);background:none;color:var(--muted);border-radius:9px;
+  width:32px;height:32px;font-size:1.1rem}
+.cerrar:hover{color:#fff;border-color:var(--red)}
+.reto{padding:8px 0 4px;color:var(--muted);font-size:.9rem}
+.opciones{display:grid;gap:9px;margin-top:14px}
+.opcion{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--text);border-radius:11px;padding:12px 14px;transition:.18s}
+.opcion:hover{border-color:var(--cyan);background:rgba(34,211,238,.08)}
+.opcion.correcta{border-color:var(--green);background:rgba(47,227,154,.12)}
+.opcion.incorrecta{border-color:var(--red);background:rgba(255,61,113,.1)}
+.campo{width:100%;border:1px solid var(--line);background:rgba(6,10,20,.7);color:var(--text);
+  border-radius:11px;padding:12px 14px;margin-top:14px;outline:none}
+.campo:focus{border-color:var(--cyan)}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tesela{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;
+  background:rgba(6,10,20,.7);color:var(--muted);font-size:1.5rem;display:grid;place-items:center;transition:.18s}
+.tesela.activa{border-color:var(--green);background:rgba(47,227,154,.13);color:#fff}
+.iconos-reto{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.icono-reto{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:rgba(6,10,20,.7);
+  font-size:1.8rem;display:grid;place-items:center;transition:.18s}
+.icono-reto:hover{transform:scale(1.06);border-color:var(--cyan)}
+.checkpoints{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.cp{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(6,10,20,.75);
+  color:var(--muted);font-weight:900;font-size:1.1rem;display:grid;place-items:center;transition:.2s}
+.cp.listo{border-color:var(--cyan);background:rgba(34,211,238,.15);color:var(--cyan2);box-shadow:0 0 16px rgba(34,211,238,.25)}
+.medidor{height:14px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:16px}
+.medidor i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--green));transition:width .3s}
+.accion-reto{width:100%;margin-top:16px}
+.feedback{margin-top:13px;font-size:.86rem;min-height:20px}
+.feedback.ok{color:var(--green)}.feedback.mal{color:var(--red)}
+
+/* ----------EXTRAS---------- */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(6,10,20,.94);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.tabs .wrap{display:flex;justify-content:space-around;gap:6px;padding:9px 0}
+.tab{border:0;background:none;color:var(--muted);font-size:.76rem;font-weight:700;
+  padding:8px 12px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px}
+.tab span{font-size:1.15rem}.tab.activa{color:var(--cyan2);background:rgba(34,211,238,.09)}
+.toast{position:fixed;top:80px;right:18px;z-index:80;display:grid;gap:9px;width:min(310px,calc(100vw - 36px))}
+.toast div{border:1px solid var(--green);background:rgba(10,30,25,.96);border-radius:12px;
+  padding:12px 15px;color:#d7ffef;font-size:.86rem;box-shadow:0 12px 34px rgba(0,0,0,.5);
+  animation:entrar .25s ease both}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:caer 1.5s linear forwards}
+@keyframes caer{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.78rem;text-align:center}
+footer a{color:var(--cyan2)}
+@media(max-width:600px){
+  .logo small{display:none}.hud{min-height:58px}.hero{padding-top:12px}
+  .titulo-seccion{align-items:start;flex-direction:column}.modal{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hud">
+    <div class="logo">
+      <div class="mark">GPS</div>
+      <div><b>GAME GPS</b><small>MODO AVENTURA</small></div>
+    </div>
+    <div class="hud-stats">
+      <div class="chip">◈ <b id="hud-puntos">0</b> pts Geo</div>
+      <div class="chip nivel">NV <b id="hud-nivel">Errante</b></div>
+      <button class="icon-btn" id="btn-sonido" title="Activar o silenciar sonido">🔊</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- INTRO -->
+  <section class="pantalla activa" id="p-intro">
+    <div class="hero">
+      <div class="pill"><span class="dot"></span> Entrenamiento beta v0.1.0</div>
+      <h1>Conquista <span class="g">GAMEGPS</span></h1>
+      <p class="lead">Siete misiones, puntos Geo, skins y datos reales del proyecto. Todo lo que hicimos, convertido en un minijuego. Hecho con los archivos de <b>web/</b> y la ficha del proyecto.</p>
+      <div class="acciones">
+        <button class="btn btn-main" id="empezar">▶ Empezar aventura</button>
+        <button class="btn btn-out" id="ver-datos">📊 Ver datos del proyecto</button>
+      </div>
+    </div>
+    <div class="datos">
+      <div class="dato"><b>12</b><span>semanas · 3 sprints de 4</span></div>
+      <div class="dato"><b>&lt; 2 s</b><span>tiempo de respuesta objetivo</span></div>
+      <div class="dato"><b>2.397</b><span>teselas offline de Medellín</span></div>
+      <div class="dato"><b>6</b><span>símbolos propios del mapa</span></div>
+    </div>
+    <p class="nota">Proyecto: <b>GAME GPS (GAMEGPS)</b> · Programa Técnico en Desarrollo de Software · Instructor: Jeferson Martínez · Aprendiz: Emmanuel Cantero Arroyave. Los puntos Geo son virtuales: no se procesan pagos reales.</p>
+  </section>
+
+  <!-- MISIONES -->
+  <section class="pantalla" id="p-misiones">
+    <div class="titulo-seccion">
+      <div><div class="eyebrow">Ruta de entrenamiento</div><h2>Tus misiones</h2></div>
+      <p>Cada tarjeta es un paso real del documento del proyecto. Cómpletalas para subir de nivel.</p>
+    </div>
+    <div class="barra-progreso"><i id="barra"></i></div>
+    <div class="progreso-label"><span id="progreso-texto">0 de 7 misiones</span><span id="progreso-pct">0%</span></div>
+    <div class="misiones" id="lista-misiones" style="margin-top:20px"></div>
+  </section>
+
+  <!-- TIENDA -->
+  <section class="pantalla" id="p-tienda">
+    <div class="titulo-seccion">
+      <div><div class="eyebrow">Personalización</div><h2>Tienda de skins</h2></div>
+      <p>Símbolos dibujados por la app: santuario, manjar, refugio, tesoro, poción y runa. Cámbialos con tus puntos Geo.</p>
+    </div>
+    <div class="skins" id="lista-skins"></div>
+    <p class="nota">Los temas del mapa incluyen 114 capas y cuatro paletas Hollow Knight. La elección se recuerda entre sesiones.</p>
+  </section>
+
+  <!-- DATOS -->
+  <section class="pantalla" id="p-datos">
+    <div class="titulo-seccion">
+      <div><div class="eyebrow">Ficha técnica</div><h2>Datos reales del proyecto</h2></div>
+      <p>Extraído de la ficha y la documentación técnica de GAMEGPS.</p>
+    </div>
+    <div class="datos" id="lista-datos"></div>
+    <p class="nota">Tecnologías: Flutter/Android, HTML5, CSS3, JavaScript, Leaflet + OpenStreetMap, Nominatim, OSRM, SQLite (geoquest.db) y API Python. Sin Google Maps ni claves API.</p>
+  </section>
+
+  <!-- FINAL -->
+  <section class="pantalla" id="p-final">
+    <div class="certificado">
+      <div class="pill"><span class="dot"></span> Misión cumplida</div>
+      <h2>¡Certificado de Viajero!</h2>
+      <p>Recorriste la ruta completa de GAMEGPS: autenticación, mapa offline, santuarios, rutas, retos, tienda y administración.</p>
+      <div class="resumen" id="resumen-final"></div>
+      <div class="acciones">
+        <button class="btn btn-main" id="reiniciar">↻ Jugar de nuevo</button>
+        <a class="btn btn-out" href="index.html">Volver a la portada</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab activa" data-pantalla="p-intro"><span>🏠</span>Inicio</button>
+    <button class="tab" data-pantalla="p-misiones"><span>🎯</span>Misiones</button>
+    <button class="tab" data-pantalla="p-tienda"><span>🎒</span>Tienda</button>
+    <button class="tab" data-pantalla="p-datos"><span>📊</span>Datos</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="cab">
+      <div><div class="sub" id="reto-sub">Misión</div><h3 id="reto-titulo">Reto</h3></div>
+      <button class="cerrar" id="reto-cerrar">✕</button>
+    </div>
+    <div class="reto" id="reto-texto"></div>
+    <div id="reto-contenido"></div>
+    <div class="feedback" id="reto-feedback"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- datos del documento ---------- */
+  const MISIONES = [
+    {id:1,titulo:'Crea tu cuenta',paso:'Registro y autenticación de viajeros y administradores, con validación de acceso y estado de cuenta.',puntos:50,reto:'nick',icono:'👤'},
+    {id:2,titulo:'Enciende el mapa',paso:'Mapa propio sin clave: 2.397 teselas reales de OpenStreetMap de Medellín, zooms 14 a 17, funciona sin internet.',puntos:60,reto:'teselas',icono:'🗺️'},
+    {id:3,titulo:'Encuentra un santuario',paso:'Los puntos de interés usan seis símbolos propios: santuario, manjar, refugio, tesoro, poción y runa.',puntos:70,reto:'santuario',icono:'⛪'},
+    {id:4,titulo:'Traza tu ruta',paso:'Al elegir una dirección la app calcula la ruta con OSRM sin clave y dibuja la línea con flechas direccionales.',puntos:80,reto:'checkpoints',icono:'🧭'},
+    {id:5,titulo:'Completa el reto',paso:'Misiones por kilómetros recorridos y bonificación por santuarios, con acreditación automática de puntos Geo.',puntos:90,reto:'pasos',icono:'🏃'},
+    {id:6,titulo:'Cambia de skin',paso:'Tienda de temas visuales y catálogo de skins de personajes icónicos para el marcador del usuario.',puntos:100,reto:'skin',icono:'🎒'},
+    {id:7,titulo:'Supervisa el sistema',paso:'Panel administrativo: saldos Geo, cuentas, precios, misiones y santuarios, con reglas de negocio consistentes.',puntos:110,reto:'trivia',icono:'🛡️'}
+  ];
+
+  const SKINS = [
+    {id:'santuario',nombre:'Santuario',emoji:'⛪',precio:120},
+    {id:'manjar',nombre:'Manjar',emoji:'🍖',precio:140},
+    {id:'refugio',nombre:'Refugio',emoji:'🏠',precio:160},
+    {id:'tesoro',nombre:'Tesoro',emoji:'💎',precio:180},
+    {id:'pocion',nombre:'Poción',emoji:'🧪',precio:200},
+    {id:'runa',nombre:'Runa',emoji:'ᚱ',precio:220}
+  ];
+
+  const DATOS = [
+    ['12 semanas','3 sprints de 4 semanas'],['&lt; 2 s','respuesta objetivo'],
+    ['2.397','teselas offline'],['114','capas del estilo custom'],
+    ['4','paletas Hollow Knight'],['6','símbolos propios'],
+    ['14–17','zooms del mapa offline'],['118,2 MB','APK release v0.1.0'],
+    ['OSM','sin Google Maps ni API key'],['SQLite','geoquest.db + API Python'],
+    ['Errante','nivel inicial'],['Caballero','nivel intermedio'],
+    ['Cartógrafo','nivel máximo'],['Geo','moneda virtual interna']
+  ];
+
+  const NIVELES = [[0,'Errante'],[300,'Caballero'],[650,'Cartógrafo']];
+
+  /* ---------- estado ---------- */
+  const CLAVE = 'gamegps_aventura_v1';
+  let estado = cargar();
+  let retoActual = null;
+  let sonido = true;
+  let audioCtx = null;
+
+  function cargar(){
+    try{
+      const raw = localStorage.getItem(CLAVE);
+      if(raw){
+        const e = JSON.parse(raw);
+        return {
+          puntos:Number(e.puntos)||0,
+          hechas:Array.isArray(e.hechas)?e.hechas:[],
+          skins:Array.isArray(e.skins)?e.skins:[],
+          equipada:e.equipada||null,
+          nick:e.nick||'Viajero'
+        };
+      }
+    }catch(_){}
+    return {puntos:0,hechas:[],skins:[],equipada:null,nick:'Viajero'};
+  }
+  function guardar(){
+    try{localStorage.setItem(CLAVE,JSON.stringify(estado));}catch(_){}
+  }
+  function nivel(puntos){
+    let n = NIVELES[0][1];
+    for(const [min,nombre] of NIVELES){if(puntos>=min)n=nombre;}
+    return n;
+  }
+  function $(id){return document.getElementById(id);}
+
+  /* ---------- sonido y efectos ---------- */
+  function beep(frecuencia,duracion,tipo){
+    if(!sonido)return;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = tipo||'sine'; o.frequency.value = frecuencia;
+      g.gain.setValueAtTime(.06,audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(duracion||.14));
+      o.connect(g); g.connect(audioCtx.destination); o.start();
+      o.stop(audioCtx.currentTime+(duracion||.14));
+    }catch(_){}
+  }
+  function toast(texto){
+    const c = $('toast'), d = document.createElement('div');
+    d.textContent = texto; c.appendChild(d);
+    setTimeout(()=>d.remove(),3200);
+  }
+  function confeti(){
+    const c = $('confetti'), colores = ['#22d3ee','#2fe39a','#9b4dff','#ffb44d','#ff3d71'];
+    for(let i=0;i<60;i++){
+      const p = document.createElement('i');
+      p.style.left = Math.random()*100+'%';
+      p.style.background = colores[i%colores.length];
+      p.style.animationDelay = (Math.random()*.5)+'s';
+      p.style.animationDuration = (1.1+Math.random()*.9)+'s';
+      c.appendChild(p);
+      setTimeout(()=>p.remove(),2600);
+    }
+  }
+
+  /* ---------- render ---------- */
+  function actualizarHud(){
+    $('hud-puntos').textContent = estado.puntos;
+    $('hud-nivel').textContent = nivel(estado.puntos);
+  }
+  function renderMisiones(){
+    const c = $('lista-misiones'); c.innerHTML = '';
+    MISIONES.forEach(m=>{
+      const hecha = estado.hechas.includes(m.id);
+      const div = document.createElement('article');
+      div.className = 'mision'+(hecha?' hecha':'');
+      div.innerHTML =
+        '<div class="num">'+(hecha?'✓':m.icono)+'</div>'+
+        '<h3>'+m.titulo+'</h3>'+
+        '<p class="paso">'+m.paso+'</p>'+
+        '<div class="pie"><span class="puntos">+'+m.puntos+' pts</span>'+
+        '<span class="estado">'+(hecha?'Completada':'Pendiente')+'</span></div>'+
+        '<div style="margin-top:12px"><button class="btn '+(hecha?'btn-out':'btn-main')+'" '+(hecha?'disabled':'')+' data-id="'+m.id+'">'+(hecha?'Hecha ✓':'Aceptar reto →')+'</button></div>';
+      c.appendChild(div);
+    });
+    c.querySelectorAll('button[data-id]').forEach(b=>{
+      b.addEventListener('click',()=>abrirReto(MISIONES.find(m=>m.id===Number(b.dataset.id))));
+    });
+    const total = MISIONES.length, hechas = estado.hechas.length;
+    $('progreso-texto').textContent = hechas+' de '+total+' misiones';
+    $('progreso-pct').textContent = Math.round(hechas/total*100)+'%';
+    $('barra').style.width = (hechas/total*100)+'%';
+    if(hechas===total) renderFinal();
+  }
+  function renderSkins(){
+    const c = $('lista-skins'); c.innerHTML = '';
+    SKINS.forEach(s=>{
+      const tiene = estado.skins.includes(s.id);
+      const equipada = estado.equipada===s.id;
+      const div = document.createElement('div');
+      div.className = 'skin'+(equipada?' equipada':'');
+      const texto = equipada?'Equipada ✓':tiene?'Equipar':'Comprar · '+s.precio;
+      const disabled = (!tiene && estado.puntos<s.precio)?' disabled':(equipada?' disabled':'');
+      div.innerHTML = '<div class="em">'+s.emoji+'</div><b>'+s.nombre+'</b><small>'+s.precio+' pts Geo</small>'+
+        '<button class="btn '+(tiene?'btn-out':'btn-main')+'"'+disabled+'>'+texto+'</button>';
+      div.querySelector('button').addEventListener('click',()=>{
+        if(!tiene){
+          if(estado.puntos < s.precio){toast('Te faltan '+(s.precio-estado.puntos)+' pts Geo');return;}
+          estado.puntos -= s.precio; estado.skins.push(s.id);
+          beep(660,.16,'triangle'); toast('¡'+s.nombre+' desbloqueado!');
+        }else{
+          beep(520,.1);
+        }
+        estado.equipada = s.id; guardar(); actualizarHud(); renderSkins();
+      });
+      c.appendChild(div);
+    });
+  }
+  function renderDatos(){
+    const c = $('lista-datos'); c.innerHTML = '';
+    DATOS.forEach(d=>{
+      const div = document.createElement('div'); div.className='dato';
+      div.innerHTML='<b>'+d[0]+'</b><span>'+d[1]+'</span>'; c.appendChild(div);
+    });
+  }
+  function renderFinal(){
+    const c = $('resumen-final');
+    c.innerHTML =
+      '<div><b>'+estado.nick+'</b><span>Viajero</span></div>'+
+      '<div><b>'+estado.puntos+'</b><span>puntos Geo acumulados</span></div>'+
+      '<div><b>'+nivel(estado.puntos)+'</b><span>nivel alcanzado</span></div>'+
+      '<div><b>'+estado.skins.length+'</b><span>skins desbloqueadas</span></div>';
+  }
+
+  /* ---------- navegación ---------- */
+  function mostrar(id){
+    document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('activa',p.id===id));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('activa',t.dataset.pantalla===id));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>mostrar(t.dataset.pantalla)));
+  $('ver-datos').addEventListener('click',()=>mostrar('p-datos'));
+  $('empezar').addEventListener('click',()=>{beep(620,.12);mostrar('p-misiones');});
+  $('reiniciar').addEventListener('click',()=>{
+    estado = {puntos:0,hechas:[],skins:[],equipada:null,nick:'Viajero'};
+    guardar(); actualizarHud(); renderMisiones(); renderSkins(); mostrar('p-intro'); confeti();
+  });
+  $('btn-sonido').addEventListener('click',()=>{
+    sonido = !sonido; $('btn-sonido').textContent = sonido?'🔊':'🔇';
+    if(sonido) beep(700,.1);
+  });
+
+  /* ---------- retos ---------- */
+  function abrirReto(m){
+    if(!m || estado.hechas.includes(m.id))return;
+    retoActual = m;
+    $('reto-sub').textContent = 'Misión '+m.id+' · +'+m.puntos+' pts';
+    $('reto-titulo').textContent = m.titulo;
+    $('reto-feedback').textContent=''; $('reto-feedback').className='feedback';
+    const c = $('reto-contenido'); c.innerHTML='';
+    const t = $('reto-texto');
+    switch(m.reto){
+      case 'nick':
+        t.textContent='Escribe el nombre con el que quieres aparecer en el certificado de viajero.';
+        c.innerHTML='<input class="campo" id="nick" maxlength="24" placeholder="Tu nombre de viajero" value="'+estado.nick.replace(/"/g,'&quot;')+'">'+
+          '<button class="btn btn-main accion-reto" id="accion">Guardar y continuar →</button>';
+        $('accion').onclick=()=>{
+          const v=$('nick').value.trim();
+          if(v.length<2){fallo('Escribe al menos 2 caracteres.');return;}
+          estado.nick=v; completar();
+        };
+        break;
+      case 'teselas':
+        t.textContent='Toca 3 teselas para cargar el mapa offline de Medellín.';
+        c.innerHTML='<div class="rejilla">'+Array.from({length:9},(_,i)=>'<button class="tesela" data-i="'+i+'">🗺️</button>').join('')+'</div>';
+        let activadas=0;
+        c.querySelectorAll('.tesela').forEach(b=>b.onclick=()=>{
+          if(b.classList.contains('activa'))return;
+          b.classList.add('activa'); activadas++; beep(480+activadas*70,.08);
+          if(activadas===3)completar();
+        });
+        break;
+      case 'santuario':
+        t.textContent='Entre estos seis símbolos propios del mapa, ¿cuál es el santuario?';
+        c.innerHTML='<div class="iconos-reto">'+
+          [['🍖','manjar'],['⛪','santuario'],['🏠','refugio'],['💎','tesoro'],['🧪','poción'],['ᚱ','runa']]
+          .map(x=>'<button class="icono-reto" data-v="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>';
+        c.querySelectorAll('.icono-reto').forEach(b=>b.onclick=()=>{
+          if(b.dataset.v==='santuario'){b.classList.add('correcta');completar();}
+          else{b.classList.add('incorrecta');fallo('Ese no es. Pista: tiene forma de cruz luminosa.');}
+        });
+        break;
+      case 'checkpoints':
+        t.textContent='Toca los checkpoints en orden (1 → 2 → 3) para trazar la ruta con OSRM.';
+        c.innerHTML='<div class="checkpoints">'+
+          [1,2,3].map(n=>'<button class="cp" data-n="'+n+'">'+n+'</button>').join('')+'</div>';
+        let esperado=1;
+        c.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{
+          if(Number(b.dataset.n)===esperado){b.classList.add('listo');esperado++;beep(500+esperado*110,.09);if(esperado===4)completar();}
+          else fallo('Sigue el orden: ve por el punto '+esperado+'.');
+        });
+        break;
+      case 'pasos':
+        t.textContent='¡A caminar! Avanza 5 veces para completar el reto de distancia.';
+        c.innerHTML='<div class="medidor"><i id="avance"></i></div>'+
+          '<button class="btn btn-main accion-reto" id="accion">Avanzar 🏃</button>';
+        let pasos=0;
+        $('accion').onclick=()=>{
+          pasos++; $('avance').style.width=(pasos*20)+'%'; beep(400+pasos*60,.07);
+          if(pasos===5)completar();
+        };
+        break;
+      case 'skin':
+        t.textContent='Elige un skin para tu marcador. Se desbloquea gratis como recompensa de entrenamiento.';
+        c.innerHTML='<div class="iconos-reto">'+
+          SKINS.slice(0,6).map(s=>'<button class="icono-reto" data-v="'+s.id+'" title="'+s.nombre+'">'+s.emoji+'</button>').join('')+'</div>';
+        c.querySelectorAll('.icono-reto').forEach(b=>b.onclick=()=>{
+          if(!estado.skins.includes(b.dataset.v))estado.skins.push(b.dataset.v);
+          estado.equipada=b.dataset.v; guardar(); renderSkins(); completar();
+        });
+        break;
+      case 'trivia':
+        t.textContent='Pregunta de administrador: ¿qué regla evita inconsistencias en la tienda?';
+        c.innerHTML='<div class="opciones">'+
+          ['Validar el saldo antes de canjear un ítem y evitar saldos negativos.',
+           'Permitir saldos negativos para no perder ventas.',
+           'Quitar el panel administrativo.']
+          .map((x,i)=>'<button class="opcion" data-i="'+i+'">'+x+'</button>').join('')+'</div>';
+        c.querySelectorAll('.opcion').forEach(b=>b.onclick=()=>{
+          if(Number(b.dataset.i)===0){b.classList.add('correcta');completar();}
+          else{b.classList.add('incorrecta');fallo('No exactamente. Piensa en el saldo del viajero.');}
+        });
+        break;
+    }
+    $('overlay').classList.add('abierto');
+  }
+  function fallo(texto){
+    const f=$('reto-feedback'); f.className='feedback mal'; f.textContent=texto; beep(180,.16,'sawtooth');
+  }
+  function completar(){
+    const m=retoActual; if(!m)return;
+    estado.puntos+=m.puntos;
+    if(!estado.hechas.includes(m.id))estado.hechas.push(m.id);
+    guardar(); actualizarHud(); renderMisiones(); renderSkins();
+    $('overlay').classList.remove('abierto'); retoActual=null;
+    beep(880,.18,'triangle'); setTimeout(()=>beep(1180,.2,'triangle'),120);
+    confeti(); toast('¡Misión completada! +'+m.puntos+' pts Geo');
+    if(estado.hechas.length===MISIONES.length){
+      setTimeout(()=>{mostrar('p-final');confeti();},650);
+    }
+  }
+  $('reto-cerrar').addEventListener('click',()=>{$('overlay').classList.remove('abierto');retoActual=null;});
+  $('overlay').addEventListener('click',e=>{if(e.target===$('overlay')){$('overlay').classList.remove('abierto');retoActual=null;}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('overlay').classList.remove('abierto');retoActual=null;}});
+
+  /* ---------- init ---------- */
+  actualizarHud(); renderMisiones(); renderSkins(); renderDatos(); renderFinal();
+})();
+</script>
+</body>
+</html>

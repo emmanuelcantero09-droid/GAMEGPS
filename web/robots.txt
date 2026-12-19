@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://emmanuelcantero09-droid.github.io/GAMEGPS/sitemap.xml

@@ -4,7 +4,15 @@
  * trabaja con una copia en localStorage para que la demo siga funcionando.
  */
 
-const API_DISPONIBLE = location.protocol.startsWith("http");
+// Servir por HTTP no garantiza que exista el API: puede ser un servidor
+// estático. apiOk se decide con la respuesta real de /api/estado.
+let apiOk = false;
+
+function escapeHtml(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
 
 const CLAVES_DEMO = {
   "viajero@geoquest.local": "123456",
@@ -56,6 +64,7 @@ let mapa = null;
 let marcadorUsuario = null;
 let lineaRuta = null;
 let intervaloRuta = null;
+let watchIdRuta = null;
 let distanciaRuta = 0;
 
 function clonar(objeto) {
@@ -63,20 +72,22 @@ function clonar(objeto) {
 }
 
 function guardarLocal() {
-  if (API_DISPONIBLE) return;
+  if (apiOk) return;
   localStorage.setItem("geoquest_estado", JSON.stringify(estado));
 }
 
 async function cargarEstado() {
-  if (API_DISPONIBLE) {
+  if (location.protocol.startsWith("http")) {
     try {
       const respuesta = await fetch("/api/estado");
       if (respuesta.ok) {
         estado = await respuesta.json();
+        apiOk = true;
         return;
       }
-    } catch (_) { /* se usa la copia local */ }
+    } catch (_) { /* servidor estático o API caído */ }
   }
+  apiOk = false;
   try {
     estado = JSON.parse(localStorage.getItem("geoquest_estado")) || clonar(estadoDemo);
   } catch (_) {
@@ -164,7 +175,7 @@ function aplicarAccionLocal(datos) {
 }
 
 async function enviarAccion(datos) {
-  if (API_DISPONIBLE) {
+  if (apiOk) {
     try {
       const respuesta = await fetch("/api/accion", {
         method: "POST",
@@ -174,7 +185,12 @@ async function enviarAccion(datos) {
       const resultado = await respuesta.json();
       if (resultado.ok) await cargarEstado();
       return resultado;
-    } catch (_) { /* fallback local */ }
+    } catch (_) {
+      apiOk = false; // el API cayó: los cambios se guardarán en localStorage
+      if (datos.accion === "login" || datos.accion === "registro") {
+        return { ok: false, mensaje: "Sin conexión con el servidor. Inténtalo de nuevo." };
+      }
+    }
   }
   return aplicarAccionLocal(datos);
 }
@@ -184,7 +200,10 @@ function notificar(mensaje, tipo = "info") {
   if (!contenedor) return;
   const toast = document.createElement("div");
   toast.className = `toast ${tipo === "error" ? "error" : ""}`;
-  toast.innerHTML = `<i class="fa-solid ${tipo === "error" ? "fa-triangle-exclamation" : "fa-sparkles"}"></i><span>${mensaje}</span>`;
+  toast.innerHTML = '<i class="fa-solid ' +
+    (tipo === "error" ? "fa-triangle-exclamation" : "fa-sparkles") +
+    '"></i><span></span>';
+  toast.querySelector("span").textContent = String(mensaje);
   contenedor.appendChild(toast);
   setTimeout(() => toast.remove(), 3600);
 }

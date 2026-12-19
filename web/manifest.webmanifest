@@ -1,0 +1,22 @@
+{
+  "name": "GAME GPS — Navegador GPS Gamer",
+  "short_name": "GAME GPS",
+  "description": "Navegador GPS gamer para Android con estética Hollow Knight, mapas offline, skins, puntos y retos.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080910",
+  "theme_color": "#080910",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "img/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

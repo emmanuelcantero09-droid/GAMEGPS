@@ -96,9 +96,15 @@ function inicializarAdmin() {
   });
 
   document.getElementById("select-place-map").addEventListener("click", () => {
-    document.getElementById("place-latitude").value = posUsuario[0].toFixed(4);
-    document.getElementById("place-longitude").value = posUsuario[1].toFixed(4);
-    notificar("Coordenadas tomadas del mapa");
+    // Tomar el centro real del mapa, no la posición simulada del viajero.
+    const centro = mapa && typeof mapa.getCenter === "function"
+      ? mapa.getCenter()
+      : null;
+    const lat = centro ? centro.lat : posUsuario[0];
+    const lng = centro ? centro.lng : posUsuario[1];
+    document.getElementById("place-latitude").value = Number(lat).toFixed(4);
+    document.getElementById("place-longitude").value = Number(lng).toFixed(4);
+    notificar(centro ? "Coordenadas tomadas del centro del mapa" : "Coordenadas aproximadas");
   });
 }
 
@@ -124,9 +130,9 @@ function renderizarResumenAdmin() {
   document.getElementById("admin-recent-activity").innerHTML = estado.actividad.length
     ? estado.actividad.slice(0, 5).map(a => `
         <tr>
-          <td>${a.evento}</td>
-          <td>${a.detalle || "—"}</td>
-          <td>${a.hora}</td>
+          <td>${escapeHtml(a.evento)}</td>
+          <td>${escapeHtml(a.detalle || "—")}</td>
+          <td>${escapeHtml(a.hora)}</td>
         </tr>`).join("")
     : '<tr><td colspan="3">Sin actividad reciente.</td></tr>';
 }
@@ -140,9 +146,9 @@ function renderizarUsuariosAdmin() {
         const activo = u.estado === "activo";
         return `
           <tr>
-            <td><strong>${u.nombre}</strong></td>
-            <td>${u.nivel}</td>
-            <td>${u.puntos}</td>
+            <td><strong>${escapeHtml(u.nombre)}</strong></td>
+            <td>${escapeHtml(u.nivel)}</td>
+            <td>${escapeHtml(u.puntos)}</td>
             <td>${stats.rutas_completadas}</td>
             <td><span class="user-status ${activo ? "active" : "suspended"}">${activo ? "Activo" : "Suspendido"}</span></td>
             <td>
@@ -197,9 +203,9 @@ function renderizarCatalogoAdmin() {
   document.getElementById("admin-missions-list").innerHTML = misiones.length
     ? misiones.map(m => `
         <tr>
-          <td>${m.nombre}</td>
-          <td>${m.meta} km</td>
-          <td>${m.recompensa} puntos</td>
+          <td>${escapeHtml(m.nombre)}</td>
+          <td>${escapeHtml(m.meta)} km</td>
+          <td>${escapeHtml(m.recompensa)} puntos</td>
           <td><span class="user-status ${m.activo ? "active" : "suspended"}">${m.activo ? "Activa" : "Inactiva"}</span></td>
           <td><button type="button" class="action-delete" data-id="${m.id}">Eliminar</button></td>
         </tr>`).join("")
@@ -218,10 +224,10 @@ function renderizarLugaresAdmin() {
   document.getElementById("admin-places-list").innerHTML = estado.lugares.length
     ? estado.lugares.map(lugar => `
         <tr>
-          <td>${lugar.nombre}</td>
+          <td>${escapeHtml(lugar.nombre)}</td>
           <td>${Number(lugar.latitud).toFixed(4)}</td>
           <td>${Number(lugar.longitud).toFixed(4)}</td>
-          <td>${lugar.recompensa} puntos</td>
+          <td>${escapeHtml(lugar.recompensa)} puntos</td>
           <td>
             <div class="user-actions">
               <button type="button" class="action-edit" data-ver="${lugar.id}">Ver en mapa</button>

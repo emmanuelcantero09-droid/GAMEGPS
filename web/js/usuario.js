@@ -87,10 +87,13 @@ async function manejarRegistro(evento) {
 
 function accesoDemo() {
   const usuario = estado.usuarios.find(u => u.rol === "usuario" && u.estado === "activo") || estado.usuarios[0];
+  if (!usuario) return notificar("No hay usuarios demo disponibles.", "error");
   entrarComo(usuario);
 }
 
 function entrarComo(usuario) {
+  if (!usuario) return notificar("No se pudo abrir la sesión.", "error");
+  resetearVista();
   usuarioActual = usuario;
   document.getElementById("auth-section").hidden = true;
   document.getElementById("admin-panel").classList.add("vista-oculta");
@@ -109,7 +112,7 @@ function entrarComo(usuario) {
 }
 
 function cerrarSesion() {
-  detenerRecorrido(true);
+  resetearVista();
   usuarioActual = null;
   document.getElementById("app-container").hidden = true;
   document.getElementById("admin-panel").classList.add("vista-oculta");
@@ -120,11 +123,32 @@ function volverAVistaUsuario() {
   document.getElementById("admin-panel").classList.add("vista-oculta");
   document.getElementById("app-container").hidden = false;
   const usuario = estado.usuarios.find(u => u.rol === "usuario" && u.estado === "activo") || estado.usuarios[0];
+  if (!usuario) return notificar("No hay usuarios demo disponibles.", "error");
+  resetearVista();
   usuarioActual = usuario;
   actualizarHUD();
   renderizarTienda();
   renderizarReportes();
   iniciarMapa();
+}
+
+/// Limpia rastro, posición y equipamiento para que un usuario no herede los del anterior.
+function resetearVista() {
+  detenerRecorrido(true);
+  if (mapa && lineaRuta) {
+    mapa.removeLayer(lineaRuta);
+    lineaRuta = null;
+  }
+  posUsuario = [...POS_INICIAL];
+  distanciaRuta = 0;
+  document.body.style.cursor = "";
+  const mapaEl = document.getElementById("map");
+  if (mapaEl) mapaEl.classList.remove("tema-cyberpunk");
+  const campo = document.getElementById("report-description");
+  if (campo) {
+    delete campo.dataset.lat;
+    delete campo.dataset.lng;
+  }
 }
 
 function actualizarHUD() {
@@ -206,36 +230,81 @@ function centrarEnUsuario() {
   }
 }
 
+function distanciaMetros(a, b) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
+  const s = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+function dibujarRuta() {
+  if (lineaRuta && mapa) mapa.removeLayer(lineaRuta);
+  if (typeof L !== "undefined" && mapa) {
+    lineaRuta = L.polyline([POS_INICIAL, posUsuario], {
+      color: "#56c7f5", weight: 3, opacity: 0.85,
+    }).addTo(mapa);
+  }
+}
+
 function iniciarRecorrido(simular) {
-  if (intervaloRuta) detenerRecorrido(true);
+  if (intervaloRuta || watchIdRuta !== null) detenerRecorrido(true);
   distanciaRuta = 0;
   document.getElementById("start-route").classList.add("activo");
   document.getElementById("simulate-route").classList.toggle("activo", simular);
-  notificar(simular ? "Simulando recorrido..." : "Recorrido iniciado");
 
+  if (!simular) {
+    // Recorrido REAL: el botón "Iniciar" ya no inventa desplazamientos.
+    if (!navigator.geolocation) {
+      document.getElementById("start-route").classList.remove("activo");
+      return notificar("Este navegador no tiene geolocalización. Usa 'Simular'.", "error");
+    }
+    notificar("Recorrido real iniciado");
+    let ultima = null;
+    watchIdRuta = navigator.geolocation.watchPosition(
+      pos => {
+        const punto = [pos.coords.latitude, pos.coords.longitude];
+        if (ultima) {
+          const metros = distanciaMetros(ultima, punto);
+          if (metros > 0 && metros < 1000) distanciaRuta += metros / 1000;
+        }
+        ultima = punto;
+        posUsuario = punto;
+        if (marcadorUsuario) marcadorUsuario.setLatLng(punto);
+        if (mapa) mapa.panTo(punto);
+        dibujarRuta();
+      },
+      error => {
+        notificar("No se pudo seguir tu ubicación: " + error.message, "error");
+        detenerRecorrido(true);
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 },
+    );
+    return;
+  }
+
+  notificar("Simulando recorrido... (demo)");
   let pasos = 0;
   intervaloRuta = setInterval(() => {
     posUsuario = [posUsuario[0] + 0.00035, posUsuario[1] + 0.00042];
     distanciaRuta += 0.05;
     if (marcadorUsuario) marcadorUsuario.setLatLng(posUsuario);
     if (mapa) mapa.panTo(posUsuario);
-
-    if (lineaRuta && typeof L !== "undefined") mapa.removeLayer(lineaRuta);
-    if (typeof L !== "undefined" && mapa) {
-      lineaRuta = L.polyline([POS_INICIAL, posUsuario], {
-        color: "#56c7f5", weight: 3, opacity: 0.85,
-      }).addTo(mapa);
-    }
-
+    dibujarRuta();
     pasos += 1;
-    if (simular && pasos >= 8) detenerRecorrido();
+    if (pasos >= 8) detenerRecorrido();
   }, 650);
 }
 
 function detenerRecorrido(sinGuardar = false) {
-  if (!intervaloRuta) return;
-  clearInterval(intervaloRuta);
-  intervaloRuta = null;
+  if (intervaloRuta) {
+    clearInterval(intervaloRuta);
+    intervaloRuta = null;
+  }
+  if (watchIdRuta !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(watchIdRuta);
+    watchIdRuta = null;
+  }
   document.getElementById("start-route").classList.remove("activo");
   document.getElementById("simulate-route").classList.remove("activo");
 
@@ -256,7 +325,7 @@ function renderizarHistorial() {
   const lista = document.getElementById("route-history");
   const rutas = estado.rutas.filter(r => r.usuario_id === usuarioActual.id).slice(0, 5);
   lista.innerHTML = rutas.length
-    ? rutas.map(r => `<li><strong>${r.nombre}</strong>${Number(r.distancia_km).toFixed(1)} km · ${r.fecha}</li>`).join("")
+    ? rutas.map(r => `<li><strong>${escapeHtml(r.nombre)}</strong>${Number(r.distancia_km).toFixed(1)} km · ${escapeHtml(r.fecha)}</li>`).join("")
     : "<li>No hay recorridos registrados.</li>";
 }
 
@@ -273,8 +342,8 @@ function renderizarTienda() {
     const equipado = inventario.some(i => i.item_codigo === item.codigo && i.equipado);
     return `
       <article class="store-item ${equipado ? "equipado" : ""}">
-        <h3><i class="fa-solid ${item.icono || "fa-gem"}"></i> ${item.nombre}</h3>
-        <p>${item.descripcion}</p>
+        <h3><i class="fa-solid ${escapeHtml(item.icono || "fa-gem")}"></i> ${escapeHtml(item.nombre)}</h3>
+        <p>${escapeHtml(item.descripcion)}</p>
         <span>${item.precio} puntos</span>
         <button type="button" data-item="${item.codigo}" data-cost="${item.precio}" ${propio || puntos < item.precio ? "disabled" : ""}>
           ${propio ? "Adquirido" : "Canjear"}
@@ -348,7 +417,7 @@ function renderizarReportes() {
   const reportes = estado.reportes.slice(0, 6);
   const nombres = { traffic: "Tráfico", construction: "Obras", place: "Punto de interés" };
   lista.innerHTML = reportes.length
-    ? reportes.map(r => `<li><strong>${nombres[r.tipo] || r.tipo}</strong> ${r.descripcion}</li>`).join("")
+    ? reportes.map(r => `<li><strong>${escapeHtml(nombres[r.tipo] || r.tipo)}</strong> ${escapeHtml(r.descripcion)}</li>`).join("")
     : "<li>No hay reportes disponibles.</li>";
 }
 
